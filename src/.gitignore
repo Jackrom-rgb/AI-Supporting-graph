@@ -1,0 +1,30 @@
+# Python & tooling
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage*
+htmlcov/
+build/
+dist/
+*.egg-info/
+
+# Real secrets (allow .env.example template only)
+.env
+.env.*
+!.env.example
+
+# Out-of-repo data/cache/reports if ever misplaced inside src/
+data/
+.cache/
+evals/reports/
+*.log
+.superpowers/
+
+# OS & editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
