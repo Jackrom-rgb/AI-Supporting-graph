@@ -1,0 +1,45 @@
+[project]
+name = "supportgraph"
+version = "0.1.0"
+description = "Real-data GitHub support triage, bilingual hybrid RAG, and read-only Text-to-SQL multi-agent system"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    "alembic>=1.13.3",
+    "httpx>=0.27.2",
+    "pgvector>=0.3.6",
+    "psycopg[binary]>=3.2.3",
+    "pydantic>=2.9.2",
+    "pydantic-settings>=2.6.1",
+    "pyyaml>=6.0.2",
+    "redis>=5.1.1",
+    "sqlalchemy[asyncio]>=2.0.36",
+    "structlog>=24.4.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.3",
+    "pytest-asyncio>=0.24.0",
+    "respx>=0.21.1",
+    "ruff>=0.7.4",
+]
+
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/supportgraph"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
