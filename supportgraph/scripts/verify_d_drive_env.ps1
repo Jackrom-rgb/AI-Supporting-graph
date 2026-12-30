@@ -56,7 +56,7 @@ if ($env:PIP_CACHE_DIR -and ($env:PIP_CACHE_DIR -like "D:\*")) {
 # 4. Check docker-compose.yml binds strictly to 127.0.0.1 and D:
 $composePath = Join-Path $projectRoot "docker-compose.yml"
 $composeText = Get-Content -Raw -Path $composePath
-if ($composeText -match "127\.0\.0\.1:5432:5432" -and $composeText -match "127\.0\.0\.1:6379:6379") {
+if ($composeText -match "127\.0\.0\.1:5432:5432" -and $composeText -match "127\.0\.0\.1:(\$\{REDIS_HOST_PORT:-6380\}|6379|6380):6379") {
     Write-Pass "docker-compose.yml binds PostgreSQL and Redis strictly to 127.0.0.1"
 } else {
     Write-Fail "docker-compose.yml must bind ports strictly to 127.0.0.1"
@@ -80,23 +80,25 @@ if (-not $dockerCmd) {
         Write-Warn "Docker daemon is not running. Start Docker Desktop first."
     }
 
-    # Check Windows Docker Desktop settings.json for dataFolder on C:
-    $ddSettings = Join-Path $env:APPDATA "Docker\settings-store.json"
-    if (-not (Test-Path $ddSettings)) {
-        $ddSettings = Join-Path $env:APPDATA "Docker\settings.json"
-    }
-    if (Test-Path $ddSettings) {
-        $settingsRaw = Get-Content -Raw -Path $ddSettings
-        if ($settingsRaw -match '"dataFolder"\s*:\s*"([^"]+)"') {
-            $dataFolder = $Matches[1] -replace '\\\\', '\'
-            if ($dataFolder -like "D:\*") {
-                Write-Pass "Docker Desktop dataFolder is on D: ($dataFolder)"
-            } else {
-                Write-Warn "Docker Desktop dataFolder is NOT on D: ($dataFolder). Move it to D:\Docker\data in Docker Desktop Settings -> Resources -> Disk image location."
+    # Check WSL2 docker-desktop BasePath in registry for true disk image location
+    $lxssKey = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Lxss"
+    $checkedLxss = $false
+    if (Test-Path $lxssKey) {
+        Get-ChildItem $lxssKey | ForEach-Object {
+            $props = Get-ItemProperty $_.PSPath
+            if ($props.DistributionName -eq "docker-desktop") {
+                $checkedLxss = $true
+                $basePath = $props.BasePath -replace '^\\\\\?\\', ''
+                if ($basePath -like "D:\*") {
+                    Write-Pass "Docker Desktop WSL2 disk image is on D: ($basePath)"
+                } else {
+                    Write-Warn "Docker Desktop WSL2 disk image is NOT on D: ($basePath). Move it to D:\Docker\data in Docker Desktop Settings -> Resources -> Disk image location."
+                }
             }
-        } else {
-            Write-Warn "Docker Desktop settings found, but dataFolder is default (likely C:). Verify Disk image location is on D:."
         }
+    }
+    if (-not $checkedLxss) {
+        Write-Warn "Could not find docker-desktop WSL2 distribution in registry. Verify Disk image location is on D:."
     }
 }
 
