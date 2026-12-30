@@ -1,29 +1,34 @@
-# Secrets & local overrides
+# Local data, caches and generated artifacts at workspace level
+/data/
+/.cache/
+**/.venv/
+**/venv/
+**/__pycache__/
+**/*.py[cod]
+**/.pytest_cache/
+**/.ruff_cache/
+**/.mypy_cache/
+**/.coverage*
+**/htmlcov/
+**/build/
+**/dist/
+**/*.egg-info/
+**/.superpowers/
+**/.worktrees/
+**/worktrees/
+**/evals/reports/
+**/logs/
+**/*.log
+
+# Credentials and machine-specific files
 .env
-.env.local
-
-# Python & tooling
-__pycache__/
-*.py[cod]
-.venv/
-.pytest_cache/
-.ruff_cache/
-.mypy_cache/
-.coverage
-htmlcov/
-dist/
-build/
-*.egg-info/
-
-# Local data, caches, and generated reports
-.cache/
-data/
-evals/reports/*.local.md
-evals/reports/*.local.json
-.superpowers/
-
-# OS & editor
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
 .DS_Store
 Thumbs.db
-.vscode/
-.idea/
+**/.vscode/
+**/.idea/
